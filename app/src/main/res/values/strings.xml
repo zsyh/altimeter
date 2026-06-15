@@ -14,7 +14,7 @@
     <string name="vspeed_format">%1$+.1f m/s</string>
     <string name="label_horizontal_speed">水平速度</string>
     <string name="hspeed_format">%1$.1f km/h</string>
-    <string name="label_bearing">速度方向角</string>
+    <string name="label_bearing">GPS航迹角</string>
     <string name="bearing_format">%1$d° %2$s</string>
 
     <!-- 气压高度页 -->
@@ -83,7 +83,7 @@
     <string name="heading_format">%1$d°</string>
     <string name="compass_hint">显示的是磁北方向，请远离金属与磁场以提高准确度。</string>
     <string name="no_compass">本设备缺少方向传感器，无法使用指南针。</string>
-    <string name="course_format">GPS 航向 %1$d° %2$s</string>
+    <string name="course_format">GPS航迹角 %1$d° %2$s</string>
 
     <!-- 设置页 -->
     <string name="qnh_field_label">修正海压（QNH）</string>
