@@ -95,5 +95,15 @@
     <string name="btn_save">保存</string>
     <string name="btn_reset_default">恢复默认</string>
     <string name="settings_saved">已保存</string>
+
+    <!-- 联网校准修正海压 -->
+    <string name="btn_calibrate">联网校准修正海压</string>
+    <string name="calibrating">正在联网校准…</string>
+    <string name="calibrate_hint">按当前定位从在线气象数据获取海平面气压并自动填入（需联网与定位权限）。</string>
+    <string name="calibrate_success">已按当前位置校准：%1$.2f hPa</string>
+    <string name="calibrate_fail_location">无法获取定位，请到室外开阔处或检查定位权限后重试</string>
+    <string name="calibrate_fail_network">联网失败，请检查网络后重试</string>
+    <string name="calibrate_fail_data">未获取到有效海压数据</string>
+
     <string name="settings_gps_section">GPS 定位</string>
 </resources>

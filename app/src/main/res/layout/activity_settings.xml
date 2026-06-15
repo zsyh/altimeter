@@ -56,6 +56,25 @@
                 android:textSize="14sp"
                 android:lineSpacingExtra="4dp" />
 
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_calibrate"
+                style="@style/Widget.Material3.Button.TonalButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="@string/btn_calibrate"
+                app:icon="@drawable/ic_cloud_download"
+                app:iconGravity="textStart" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="@string/calibrate_hint"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:textSize="12sp"
+                android:lineSpacingExtra="3dp" />
+
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
