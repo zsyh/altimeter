@@ -15,5 +15,5 @@ keystore.properties
 *.jks
 *.keystore
 
-# 脚本的本机路径配置（机器相关）
-scripts/local.env
+# 本地构建/分发脚本（仅本机使用，不入库）
+/scripts/

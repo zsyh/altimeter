@@ -10,7 +10,7 @@
 
 气压高度页配套一个**设置页面**，可输入“修正海压（QNH）”，默认 `1013.25 hPa`（国际标准大气）。
 
-- 包名 / applicationId：`altimeter.zsyhh.com`
+- 包名 / applicationId：`com.zsyhh.altimeter`
 - 语言：Kotlin　|　UI：View + ViewBinding + Material 3
 - minSdk 24　/　targetSdk 34　/　compileSdk 34
 
