@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item
+        android:id="@+id/nav_barometer"
+        android:icon="@drawable/ic_altitude"
+        android:title="@string/tab_barometer" />
+
+    <item
+        android:id="@+id/nav_gps"
+        android:icon="@drawable/ic_gps"
+        android:title="@string/tab_gps" />
+
+    <item
+        android:id="@+id/nav_compass"
+        android:icon="@drawable/ic_compass"
+        android:title="@string/tab_compass" />
+
+</menu>

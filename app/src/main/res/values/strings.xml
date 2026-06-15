@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">高度表</string>
+
+    <!-- 底部导航 -->
+    <string name="tab_barometer">气压高度</string>
+    <string name="tab_gps">GPS 高度</string>
+    <string name="tab_compass">指南针</string>
+
+    <!-- 通用 -->
+    <string name="value_dash">--</string>
+    <string name="settings_title">设置</string>
+    <string name="label_vertical_speed">垂直速度</string>
+    <string name="vspeed_format">%1$+.1f m/s</string>
+    <string name="label_horizontal_speed">水平速度</string>
+    <string name="hspeed_format">%1$.1f km/h</string>
+    <string name="label_bearing">速度方向角</string>
+    <string name="bearing_format">%1$d° %2$s</string>
+
+    <!-- 气压高度页 -->
+    <string name="label_altitude">气压高度</string>
+    <string name="label_pressure">气压</string>
+    <string name="unit_meter">米</string>
+    <string name="altitude_format">%1$.1f</string>
+    <string name="pressure_format">%1$.2f hPa</string>
+    <string name="qnh_format">QNH（修正海压）：%1$.2f hPa</string>
+    <string name="open_settings">设置海压</string>
+    <string name="barometer_hint">海拔由气压换算得出，可在设置中按当地海平面气压修正。</string>
+    <string name="no_barometer">无气压传感器</string>
+    <string name="no_barometer_hint">本设备没有气压传感器，无法测量气压高度。</string>
+
+    <!-- 气压高度对照表 -->
+    <string name="pressure_table_title">气压高度对照表</string>
+    <string name="pt_altitude_label">高度</string>
+    <string name="pt_pressure_label">标准气压</string>
+    <string name="pt_pressure_value">%1$.2f</string>
+    <string name="pt_slider_label">%1$d 米</string>
+    <string name="pt_range_min">0 米</string>
+    <string name="pt_range_max">20000 米</string>
+    <string name="pt_hint">基于国际标准大气 (ISA)：海平面 15℃、1013.25 hPa；0–11 km 为对流层，11–20 km 为同温层。实际气压随天气、气温变化，仅供对照。</string>
+
+    <!-- GPS 高度页 -->
+    <string name="label_latitude">纬度</string>
+    <string name="label_longitude">经度</string>
+    <string name="label_gps_altitude">GPS 高度</string>
+    <string name="label_accuracy">水平精度</string>
+    <string name="label_v_accuracy">垂直精度</string>
+    <string name="label_provider">定位来源</string>
+    <string name="label_method">定位方式</string>
+    <string name="method_fused">融合定位 (A-GPS)</string>
+    <string name="method_legacy">系统 GNSS</string>
+    <string name="method_bare">裸 GPS (A-GPS 关)</string>
+    <string name="source_gps">GPS 卫星</string>
+    <string name="source_network">网络 (WiFi/基站)</string>
+    <string name="source_fused">fused (融合)</string>
+    <string name="agps_label">A-GPS 融合加速</string>
+    <string name="agps_hint">开：有网时秒级定位（默认）；关：强制裸 GPS，仅用卫星、首次定位较慢</string>
+    <string name="bg_label">后台持续定位</string>
+    <string name="bg_hint">开启后锁屏/切到别的 App 也持续 GPS，通知栏会常驻一条，较耗电</string>
+    <string name="bg_notif_title">高度表 · 后台定位中</string>
+    <string name="bg_notif_locating">正在定位…</string>
+    <string name="bg_notif_stop">停止</string>
+    <string name="notif_altitude">GPS 高度 %1$d m</string>
+    <string name="notif_altitude_acc">GPS 高度 %1$d m (±%2$d m)</string>
+    <string name="label_update_time">更新时间</string>
+    <string name="label_satellites">卫星(定位/可见)</string>
+    <string name="sat_format">%1$d / %2$d</string>
+    <string name="label_signal">卫星信号(最强)</string>
+    <string name="signal_format">%1$.0f dBHz</string>
+    <string name="coord_format">%1$.6f°</string>
+    <string name="accuracy_format">±%1$.0f 米</string>
+    <string name="gps_waiting">正在等待 GPS 定位…</string>
+    <string name="gps_fixed">已定位</string>
+    <string name="gps_fixed_3d">已定位 (3D)</string>
+    <string name="gps_fixed_2d">定位中 (2D，高度可能不准)</string>
+    <string name="gps_searching">正在搜索卫星…（可见 %1$d 颗，需信号足够才能定位）</string>
+    <string name="gps_no_signal">未搜到卫星，请到室外开阔处并稍候</string>
+    <string name="gps_disabled">GPS 未开启，请在系统设置中打开定位。</string>
+    <string name="need_location_permission">需要定位权限才能获取 GPS 高度信息。</string>
+    <string name="grant_permission">授予定位权限</string>
+
+    <!-- 指南针页 -->
+    <string name="heading_format">%1$d°</string>
+    <string name="compass_hint">显示的是磁北方向，请远离金属与磁场以提高准确度。</string>
+    <string name="no_compass">本设备缺少方向传感器，无法使用指南针。</string>
+    <string name="course_format">GPS 航向 %1$d° %2$s</string>
+
+    <!-- 设置页 -->
+    <string name="qnh_field_label">修正海压（QNH）</string>
+    <string name="qnh_unit">hPa</string>
+    <string name="qnh_explain">修正海压用于把测得的气压换算为海拔高度。默认 1013.25 hPa 为国际标准大气；可改为当地机场或气象台发布的海平面气压以提高准确度。</string>
+    <string name="qnh_range_hint">有效范围 %1$d–%2$d hPa</string>
+    <string name="qnh_invalid">请输入有效的数字</string>
+    <string name="qnh_out_of_range">海压应在 %1$d–%2$d hPa 之间</string>
+    <string name="btn_save">保存</string>
+    <string name="btn_reset_default">恢复默认</string>
+    <string name="settings_saved">已保存</string>
+    <string name="settings_gps_section">GPS 定位</string>
+</resources>
