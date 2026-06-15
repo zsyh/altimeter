@@ -84,7 +84,34 @@ class SettingsActivity : AppCompatActivity() {
         }
 
         setupCalibration()
+        setupSmoothing()
         setupGpsSwitches()
+    }
+
+    // ---- 垂直速度平滑：回归窗口滑块（拖动即时保存，回到对应页面 onResume 生效）----
+
+    private fun setupSmoothing() {
+        val baro = binding.baroWindowSlider
+        baro.valueFrom = Prefs.MIN_BARO_WINDOW
+        baro.valueTo = Prefs.MAX_BARO_WINDOW
+        baro.value = Prefs.getBaroWindow(this)
+        baro.setLabelFormatter { getString(R.string.window_slider_value, it) }
+        binding.baroWindowLabel.text = getString(R.string.baro_window_label, baro.value)
+        baro.addOnChangeListener { _, value, _ ->
+            Prefs.setBaroWindow(this, value)
+            binding.baroWindowLabel.text = getString(R.string.baro_window_label, value)
+        }
+
+        val gps = binding.gpsWindowSlider
+        gps.valueFrom = Prefs.MIN_GPS_WINDOW
+        gps.valueTo = Prefs.MAX_GPS_WINDOW
+        gps.value = Prefs.getGpsWindow(this)
+        gps.setLabelFormatter { getString(R.string.window_slider_value, it) }
+        binding.gpsWindowLabel.text = getString(R.string.gps_window_label, gps.value)
+        gps.addOnChangeListener { _, value, _ ->
+            Prefs.setGpsWindow(this, value)
+            binding.gpsWindowLabel.text = getString(R.string.gps_window_label, value)
+        }
     }
 
     // ---- 联网校准修正海压 ----

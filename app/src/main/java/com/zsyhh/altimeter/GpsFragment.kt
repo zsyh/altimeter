@@ -46,9 +46,9 @@ class GpsFragment : Fragment(), LocationListener {
     private var useFused = false
     private val timeFormat = SimpleDateFormat("HH:mm:ss", Locale.getDefault())
 
-    // GPS 垂直速度：用滑动窗口最小二乘回归斜率估计。GPS 高度噪声大，
-    // 用较长窗口(6s)+轻度 EMA 进一步抑制抖动。
-    private val vsEstimator = RateEstimator(windowSeconds = 6.0, outputAlpha = 0.5f)
+    // GPS 垂直速度：用滑动窗口最小二乘回归斜率估计（窗口长度从设置页读取 + 轻度 EMA）。
+    // GPS 高度噪声大，默认窗口比气压页更长。每次 startUpdates 按当前设置重建。
+    private var vsEstimator = RateEstimator(windowSeconds = 6.0, outputAlpha = 0.5f)
 
     private val fusedCallback = object : LocationCallback() {
         override fun onLocationResult(result: LocationResult) {
@@ -172,8 +172,11 @@ class GpsFragment : Fragment(), LocationListener {
         binding.dataGroup.visibility = View.VISIBLE
         binding.status.text = getString(R.string.gps_waiting)
 
-        // 重置垂直速度计算状态
-        vsEstimator.reset()
+        // 按设置页当前的回归窗口重建估计器（即清空历史样本）
+        vsEstimator = RateEstimator(
+            windowSeconds = Prefs.getGpsWindow(requireContext()).toDouble(),
+            outputAlpha = 0.5f
+        )
 
         val agps = Prefs.isAgpsEnabled(requireContext())
         // 定位方式：融合(A-GPS) / 系统GNSS(开A-GPS但无Play服务) / 裸GPS(关A-GPS)

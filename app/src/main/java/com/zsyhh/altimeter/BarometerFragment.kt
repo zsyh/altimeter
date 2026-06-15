@@ -31,8 +31,9 @@ class BarometerFragment : Fragment(), SensorEventListener {
     private var smoothedPressure = Float.NaN
     private val alpha = 0.15f
 
-    // 垂直速度：用滑动窗口最小二乘回归斜率估计（4s 窗 + 轻度 EMA），对气压抖动鲁棒、显著更平滑
-    private val vsEstimator = RateEstimator(windowSeconds = 4.0, outputAlpha = 0.5f)
+    // 垂直速度：用滑动窗口最小二乘回归斜率估计（窗口长度从设置页读取 + 轻度 EMA），
+    // 对气压抖动鲁棒、显著更平滑。每次 onResume 按当前设置重建。
+    private var vsEstimator = RateEstimator(windowSeconds = 4.0, outputAlpha = 0.5f)
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -71,7 +72,11 @@ class BarometerFragment : Fragment(), SensorEventListener {
             binding.hint.text = getString(R.string.no_barometer_hint)
         } else {
             smoothedPressure = Float.NaN
-            vsEstimator.reset()
+            // 按设置页当前的回归窗口重建估计器（即清空历史样本）
+            vsEstimator = RateEstimator(
+                windowSeconds = Prefs.getBaroWindow(requireContext()).toDouble(),
+                outputAlpha = 0.5f
+            )
             binding.vspeedValue.text = getString(R.string.value_dash)
             binding.hint.text = getString(R.string.barometer_hint)
             sensorManager?.registerListener(this, sensor, SensorManager.SENSOR_DELAY_NORMAL)
