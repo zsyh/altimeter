@@ -33,7 +33,7 @@ class BarometerFragment : Fragment(), SensorEventListener {
 
     // 垂直速度：用滑动窗口最小二乘回归斜率估计（窗口长度从设置页读取 + 轻度 EMA），
     // 对气压抖动鲁棒、显著更平滑。每次 onResume 按当前设置重建。
-    private var vsEstimator = RateEstimator(windowSeconds = 4.0, outputAlpha = 0.5f)
+    private var vsEstimator = RateEstimator(windowSeconds = 8.0, outputAlpha = 0.5f)
 
     override fun onCreateView(
         inflater: LayoutInflater,

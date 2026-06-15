@@ -48,7 +48,7 @@ class GpsFragment : Fragment(), LocationListener {
 
     // GPS 垂直速度：用滑动窗口最小二乘回归斜率估计（窗口长度从设置页读取 + 轻度 EMA）。
     // GPS 高度噪声大，默认窗口比气压页更长。每次 startUpdates 按当前设置重建。
-    private var vsEstimator = RateEstimator(windowSeconds = 6.0, outputAlpha = 0.5f)
+    private var vsEstimator = RateEstimator(windowSeconds = 10.0, outputAlpha = 0.5f)
 
     private val fusedCallback = object : LocationCallback() {
         override fun onLocationResult(result: LocationResult) {

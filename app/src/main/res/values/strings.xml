@@ -108,9 +108,9 @@
     <!-- 垂直速度平滑（回归窗口） -->
     <string name="settings_smoothing_section">垂直速度平滑</string>
     <string name="smoothing_section_hint">回归窗口越长越平滑、时延越大；越短越跟手、越抖。GPS 高度噪声大，建议比气压页长一些。</string>
-    <string name="baro_window_label">气压高度页　%1$.1f 秒</string>
-    <string name="gps_window_label">GPS 高度页　%1$.1f 秒</string>
-    <string name="window_slider_value">%1$.1f 秒</string>
+    <string name="baro_window_label">气压高度页　%1$.0f 秒</string>
+    <string name="gps_window_label">GPS 高度页　%1$.0f 秒</string>
+    <string name="window_slider_value">%1$.0f 秒</string>
 
     <string name="settings_gps_section">GPS 定位</string>
 </resources>

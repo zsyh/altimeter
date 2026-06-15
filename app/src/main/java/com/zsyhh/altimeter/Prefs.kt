@@ -32,30 +32,46 @@ object Prefs {
 
     // ---- 垂直速度回归窗口（秒）：见 RateEstimator。两页独立，越大越平滑、时延越大 ----
 
-    const val DEFAULT_BARO_WINDOW: Float = 4f
+    const val DEFAULT_BARO_WINDOW: Float = 8f
     const val MIN_BARO_WINDOW: Float = 2f
-    const val MAX_BARO_WINDOW: Float = 10f
+    const val MAX_BARO_WINDOW: Float = 30f
 
-    const val DEFAULT_GPS_WINDOW: Float = 6f
+    const val DEFAULT_GPS_WINDOW: Float = 10f
     const val MIN_GPS_WINDOW: Float = 3f
-    const val MAX_GPS_WINDOW: Float = 12f
+    const val MAX_GPS_WINDOW: Float = 30f
 
-    /** 气压高度页垂直速度回归窗口（秒），已按合理范围夹取。 */
+    /** 滑块步长（秒）。 */
+    const val WINDOW_STEP: Float = 1f
+
+    /** 气压高度页垂直速度回归窗口（秒），已按范围夹取并对齐步长。 */
     fun getBaroWindow(context: Context): Float =
-        prefs(context).getFloat(KEY_BARO_WINDOW, DEFAULT_BARO_WINDOW)
-            .coerceIn(MIN_BARO_WINDOW, MAX_BARO_WINDOW)
+        snapWindow(
+            prefs(context).getFloat(KEY_BARO_WINDOW, DEFAULT_BARO_WINDOW),
+            MIN_BARO_WINDOW, MAX_BARO_WINDOW
+        )
 
     fun setBaroWindow(context: Context, value: Float) {
         prefs(context).edit().putFloat(KEY_BARO_WINDOW, value).apply()
     }
 
-    /** GPS 高度页垂直速度回归窗口（秒），已按合理范围夹取。 */
+    /** GPS 高度页垂直速度回归窗口（秒），已按范围夹取并对齐步长。 */
     fun getGpsWindow(context: Context): Float =
-        prefs(context).getFloat(KEY_GPS_WINDOW, DEFAULT_GPS_WINDOW)
-            .coerceIn(MIN_GPS_WINDOW, MAX_GPS_WINDOW)
+        snapWindow(
+            prefs(context).getFloat(KEY_GPS_WINDOW, DEFAULT_GPS_WINDOW),
+            MIN_GPS_WINDOW, MAX_GPS_WINDOW
+        )
 
     fun setGpsWindow(context: Context, value: Float) {
         prefs(context).edit().putFloat(KEY_GPS_WINDOW, value).apply()
+    }
+
+    /**
+     * 夹到 [min,max] 并对齐到 [WINDOW_STEP] 的整数倍（自 min 起）。
+     * 保证返回值可直接喂给 Material Slider（否则旧版本存的非整步长值会让 setValue 崩溃）。
+     */
+    private fun snapWindow(value: Float, min: Float, max: Float): Float {
+        val stepped = min + Math.round((value - min) / WINDOW_STEP) * WINDOW_STEP
+        return stepped.coerceIn(min, max)
     }
 
     /** 是否启用 A-GPS / 融合定位（默认开）。关闭则强制裸 GPS。 */
