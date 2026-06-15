@@ -18,9 +18,14 @@ class RateEstimator(
     private val values = ArrayDeque<Double>()
     private var smoothed = Float.NaN
 
+    // 预热所需的最小时间跨度：窗口越大也最多只等 [MAX_WARMUP_SECONDS]；小窗口则等满整窗。
+    // 没积够跨度就出值，斜率方差极大（开头几秒会算出几米每秒的假速率）。
+    private val warmupSeconds = minOf(windowSeconds, MAX_WARMUP_SECONDS)
+
     /**
      * 加入一个样本并返回当前变化率估计（单位：value 单位 / 秒）。
-     * 窗口内有效样本不足 2 个时返回 [Float.NaN]（调用方据此决定是否更新显示）。
+     * 窗口内样本数 < [MIN_SAMPLES] 或时间跨度 < 预热门槛时返回 [Float.NaN]
+     * （调用方据此决定是否更新显示，避免开头几秒的假值）。
      */
     fun update(timeSeconds: Double, value: Double): Float {
         times.addLast(timeSeconds)
@@ -33,7 +38,10 @@ class RateEstimator(
             values.removeFirst()
         }
         val n = times.size
-        if (n < 2) return Float.NaN
+        // 预热门槛：样本太少（两三点的拟合零残差、最抖）或时间跨度太短时不出值，
+        // 待窗口积累到足够跨度再给值；长时间中断被裁回少量样本时也会重新预热。
+        if (n < MIN_SAMPLES) return Float.NaN
+        if (times.last() - times.first() < warmupSeconds) return Float.NaN
 
         var meanT = 0.0
         var meanY = 0.0
@@ -65,5 +73,13 @@ class RateEstimator(
         times.clear()
         values.clear()
         smoothed = Float.NaN
+    }
+
+    companion object {
+        /** 至少要 3 个样本才出值：两点拟合零残差、对噪声最敏感。 */
+        private const val MIN_SAMPLES = 3
+
+        /** 预热最长等待（秒）：大窗口也不必等满整窗，几秒跨度的斜率已足够可用。 */
+        private const val MAX_WARMUP_SECONDS = 3.0
     }
 }
