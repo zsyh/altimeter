@@ -46,12 +46,9 @@ class GpsFragment : Fragment(), LocationListener {
     private var useFused = false
     private val timeFormat = SimpleDateFormat("HH:mm:ss", Locale.getDefault())
 
-    // GPS 垂直速度：用相邻两次「含高度」定位的高度差 / 时间差计算并轻度平滑
-    private var lastAltMeters = 0.0
-    private var lastAltElapsedNs = 0L
-    private var hasLastAlt = false
-    private var gpsVerticalSpeed = 0f
-    private var vsInitialized = false
+    // GPS 垂直速度：用滑动窗口最小二乘回归斜率估计。GPS 高度噪声大，
+    // 用较长窗口(6s)+轻度 EMA 进一步抑制抖动。
+    private val vsEstimator = RateEstimator(windowSeconds = 6.0, outputAlpha = 0.5f)
 
     private val fusedCallback = object : LocationCallback() {
         override fun onLocationResult(result: LocationResult) {
@@ -176,8 +173,7 @@ class GpsFragment : Fragment(), LocationListener {
         binding.status.text = getString(R.string.gps_waiting)
 
         // 重置垂直速度计算状态
-        hasLastAlt = false
-        vsInitialized = false
+        vsEstimator.reset()
 
         val agps = Prefs.isAgpsEnabled(requireContext())
         // 定位方式：融合(A-GPS) / 系统GNSS(开A-GPS但无Play服务) / 裸GPS(关A-GPS)
@@ -268,23 +264,13 @@ class GpsFragment : Fragment(), LocationListener {
         if (location.hasAltitude()) {
             binding.altValue.text = getString(R.string.altitude_format, location.altitude.toFloat())
 
-            val tNs = location.elapsedRealtimeNanos
-            if (hasLastAlt) {
-                val dt = (tNs - lastAltElapsedNs) / 1_000_000_000.0
-                if (dt > 0.2) {
-                    val rate = ((location.altitude - lastAltMeters) / dt).toFloat()
-                    gpsVerticalSpeed = if (vsInitialized) {
-                        gpsVerticalSpeed + 0.5f * (rate - gpsVerticalSpeed)
-                    } else {
-                        rate
-                    }
-                    vsInitialized = true
-                    binding.vspeedValue.text = getString(R.string.vspeed_format, gpsVerticalSpeed)
-                }
+            val vs = vsEstimator.update(
+                location.elapsedRealtimeNanos / 1_000_000_000.0,
+                location.altitude
+            )
+            if (!vs.isNaN()) {
+                binding.vspeedValue.text = getString(R.string.vspeed_format, vs)
             }
-            lastAltMeters = location.altitude
-            lastAltElapsedNs = tNs
-            hasLastAlt = true
         }
     }
 

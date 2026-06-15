@@ -31,12 +31,8 @@ class BarometerFragment : Fragment(), SensorEventListener {
     private var smoothedPressure = Float.NaN
     private val alpha = 0.15f
 
-    // 垂直速度：每约 1 秒用高度变化量计算一次变化率，再做轻度平滑，抑制气压抖动
-    private var rateWindowTs = 0L
-    private var rateWindowAlt = 0f
-    private var verticalSpeed = 0f
-    private var vsInitialized = false
-    private val vsAlpha = 0.4f
+    // 垂直速度：用滑动窗口最小二乘回归斜率估计（4s 窗 + 轻度 EMA），对气压抖动鲁棒、显著更平滑
+    private val vsEstimator = RateEstimator(windowSeconds = 4.0, outputAlpha = 0.5f)
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -75,9 +71,7 @@ class BarometerFragment : Fragment(), SensorEventListener {
             binding.hint.text = getString(R.string.no_barometer_hint)
         } else {
             smoothedPressure = Float.NaN
-            // 重置垂直速度计算状态
-            rateWindowTs = 0L
-            vsInitialized = false
+            vsEstimator.reset()
             binding.vspeedValue.text = getString(R.string.value_dash)
             binding.hint.text = getString(R.string.barometer_hint)
             sensorManager?.registerListener(this, sensor, SensorManager.SENSOR_DELAY_NORMAL)
@@ -111,22 +105,12 @@ class BarometerFragment : Fragment(), SensorEventListener {
         binding.pressureValue.text = getString(R.string.pressure_format, smoothedPressure)
         binding.altitudeValue.text = getString(R.string.altitude_format, altitude)
 
-        // 垂直速度：每满约 1 秒用该窗口的高度变化量算一次速率
-        val ts = event.timestamp // 纳秒（自启动）
-        if (rateWindowTs == 0L) {
-            rateWindowTs = ts
-            rateWindowAlt = altitude
-        } else {
-            val dt = (ts - rateWindowTs) / 1_000_000_000f
-            if (dt >= 1.0f) {
-                val rate = (altitude - rateWindowAlt) / dt
-                verticalSpeed =
-                    if (vsInitialized) verticalSpeed + vsAlpha * (rate - verticalSpeed) else rate
-                vsInitialized = true
-                rateWindowTs = ts
-                rateWindowAlt = altitude
-                binding.vspeedValue.text = getString(R.string.vspeed_format, verticalSpeed)
-            }
+        // 垂直速度：把「原始气压」换算的高度喂给回归估计器（用原始值而非平滑值，
+        // 避免在回归之上再叠加 EMA 的时延——回归窗口本身就是主要的平滑器）。
+        val rawAltitude = SensorManager.getAltitude(qnh, pressure)
+        val vs = vsEstimator.update(event.timestamp / 1_000_000_000.0, rawAltitude.toDouble())
+        if (!vs.isNaN()) {
+            binding.vspeedValue.text = getString(R.string.vspeed_format, vs)
         }
     }
 
