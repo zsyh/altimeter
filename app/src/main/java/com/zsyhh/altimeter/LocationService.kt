@@ -42,6 +42,9 @@ class LocationService : Service(), LocationListener {
     private var fused: FusedLocationProviderClient? = null
     private var useFused = false
 
+    // 海拔/MSL 高度（API34+ 原生 / 更旧设备 NMEA 推算），用于通知里的高度显示
+    private val mslTracker = MslTracker()
+
     private val fusedCallback = object : LocationCallback() {
         override fun onLocationResult(result: LocationResult) {
             result.lastLocation?.let { updateNotification(it) }
@@ -97,6 +100,8 @@ class LocationService : Service(), LocationListener {
                     )
                 }
             }
+            // NMEA：用于 API<34 设备从 GGA 句子取大地水准面差距，把通知里的高度算成 MSL/海拔
+            lm?.let { mslTracker.start(it, ContextCompat.getMainExecutor(this)) }
         } catch (e: SecurityException) {
             stopSelf()
             return START_NOT_STICKY
@@ -108,6 +113,7 @@ class LocationService : Service(), LocationListener {
         super.onDestroy()
         fused?.removeLocationUpdates(fusedCallback)
         lm?.removeUpdates(this)
+        lm?.let { mslTracker.stop(it) }
     }
 
     override fun onLocationChanged(location: Location) = updateNotification(location)
@@ -141,16 +147,20 @@ class LocationService : Service(), LocationListener {
 
     private fun buildNotification(location: Location?): Notification {
         val parts = mutableListOf<String>()
+        // 通知里的高度用 MSL/海拔；拿不到 MSL（旧设备且暂无 NMEA）则先不显示高度
         if (location != null && location.hasAltitude()) {
-            val altM = location.altitude.roundToInt()
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && location.hasVerticalAccuracy()) {
-                parts.add(
-                    getString(
-                        R.string.notif_altitude_acc, altM, location.verticalAccuracyMeters.roundToInt()
+            val msl = mslTracker.mslMeters(location)
+            if (msl != null) {
+                val mslM = msl.roundToInt()
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && location.hasVerticalAccuracy()) {
+                    parts.add(
+                        getString(
+                            R.string.notif_altitude_acc, mslM, location.verticalAccuracyMeters.roundToInt()
+                        )
                     )
-                )
-            } else {
-                parts.add(getString(R.string.notif_altitude, altM))
+                } else {
+                    parts.add(getString(R.string.notif_altitude, mslM))
+                }
             }
         }
         if (location != null && location.hasSpeed()) {

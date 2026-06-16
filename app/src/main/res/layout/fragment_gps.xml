@@ -50,6 +50,9 @@
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="12dp"
                 android:gravity="center"
+                android:ellipsize="end"
+                android:maxLines="2"
+                android:minLines="2"
                 android:text="@string/gps_waiting"
                 android:textColor="?attr/colorPrimary"
                 android:textSize="16sp"
@@ -128,12 +131,12 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="@string/label_gps_altitude"
+                            android:text="@string/label_msl_altitude"
                             android:textColor="?attr/colorOnSurfaceVariant"
                             android:textSize="15sp" />
 
                         <TextView
-                            android:id="@+id/alt_value"
+                            android:id="@+id/msl_alt_value"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/value_dash"
@@ -153,18 +156,17 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="@string/label_msl_altitude"
+                            android:text="@string/label_gps_altitude"
                             android:textColor="?attr/colorOnSurfaceVariant"
                             android:textSize="15sp" />
 
                         <TextView
-                            android:id="@+id/msl_alt_value"
+                            android:id="@+id/alt_value"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/value_dash"
-                            android:textColor="?attr/colorPrimary"
-                            android:textSize="17sp"
-                            android:textStyle="bold" />
+                            android:textColor="?attr/colorOnSurface"
+                            android:textSize="17sp" />
                     </LinearLayout>
 
                     <LinearLayout

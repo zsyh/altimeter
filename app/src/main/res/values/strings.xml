@@ -42,8 +42,8 @@
     <!-- GPS 高度页 -->
     <string name="label_latitude">纬度</string>
     <string name="label_longitude">经度</string>
-    <string name="label_gps_altitude">WGS-84 高度</string>
-    <string name="label_msl_altitude">MSL 高度</string>
+    <string name="label_gps_altitude">WGS-84 高度(GPS)(不直接使用)</string>
+    <string name="label_msl_altitude">MSL 高度(GPS)</string>
     <string name="label_accuracy">水平精度</string>
     <string name="label_v_accuracy">垂直精度</string>
     <string name="label_provider">定位来源</string>
@@ -61,8 +61,8 @@
     <string name="bg_notif_title">高度表 · 后台定位中</string>
     <string name="bg_notif_locating">正在定位…</string>
     <string name="bg_notif_stop">停止</string>
-    <string name="notif_altitude">GPS 高度 %1$d m</string>
-    <string name="notif_altitude_acc">GPS 高度 %1$d m (±%2$d m)</string>
+    <string name="notif_altitude">MSL 高度(GPS) %1$d m</string>
+    <string name="notif_altitude_acc">MSL 高度(GPS) %1$d m (±%2$d m)</string>
     <string name="label_update_time">更新时间</string>
     <string name="label_satellites">卫星(定位/可见)</string>
     <string name="sat_format">%1$d / %2$d</string>
@@ -74,7 +74,7 @@
     <string name="gps_fixed">已定位</string>
     <string name="gps_fixed_3d">已定位 (3D)</string>
     <string name="gps_fixed_2d">定位中 (2D，高度可能不准)</string>
-    <string name="gps_searching">正在搜索卫星…（可见 %1$d 颗，需信号足够才能定位）</string>
+    <string name="gps_searching">正在搜索卫星…（可见 %1$d 颗）</string>
     <string name="gps_no_signal">未搜到卫星，请到室外开阔处并稍候</string>
     <string name="gps_disabled">GPS 未开启，请在系统设置中打开定位。</string>
     <string name="need_location_permission">需要定位权限才能获取 GPS 高度信息。</string>
