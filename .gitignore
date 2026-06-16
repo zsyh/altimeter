@@ -17,3 +17,6 @@ keystore.properties
 
 # 本地构建/分发脚本（仅本机使用，不入库）
 /scripts/
+
+# 版本化分发 APK（本地下载服务用，体积大、可由构建重新产出，不入库）
+/apk_serve/
