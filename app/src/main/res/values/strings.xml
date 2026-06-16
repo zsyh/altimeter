@@ -42,7 +42,8 @@
     <!-- GPS 高度页 -->
     <string name="label_latitude">纬度</string>
     <string name="label_longitude">经度</string>
-    <string name="label_gps_altitude">GPS 高度</string>
+    <string name="label_gps_altitude">WGS-84 高度</string>
+    <string name="label_msl_altitude">MSL 高度</string>
     <string name="label_accuracy">水平精度</string>
     <string name="label_v_accuracy">垂直精度</string>
     <string name="label_provider">定位来源</string>

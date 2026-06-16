@@ -8,6 +8,7 @@ import android.location.GnssStatus
 import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
+import android.location.OnNmeaMessageListener
 import android.os.Build
 import android.os.Bundle
 import android.os.Looper
@@ -49,6 +50,12 @@ class GpsFragment : Fragment(), LocationListener {
     // GPS 垂直速度：用滑动窗口最小二乘回归斜率估计（窗口长度从设置页读取 + 轻度 EMA）。
     // GPS 高度噪声大，默认窗口比气压页更长。每次 startUpdates 按当前设置重建。
     private var vsEstimator = RateEstimator(windowSeconds = 10.0, outputAlpha = 0.5f)
+
+    // MSL（海拔/正高）高度：GPS 原生高度是 WGS-84 椭球高 h，海拔 H = h − N（大地水准面差距）。
+    // API 34+ 直接用 Location.getMslAltitudeMeters()；更旧设备从 NMEA GGA 句子取 N 推算。
+    private var geoidSeparation = 0f          // N：GGA 字段11，= h − H
+    private var hasGeoidSeparation = false
+    private val nmeaListener = OnNmeaMessageListener { message, _ -> parseGeoidSeparation(message) }
 
     private val fusedCallback = object : LocationCallback() {
         override fun onLocationResult(result: LocationResult) {
@@ -133,6 +140,7 @@ class GpsFragment : Fragment(), LocationListener {
         fusedClient?.removeLocationUpdates(fusedCallback)
         locationManager?.removeUpdates(this)
         locationManager?.unregisterGnssStatusCallback(gnssCallback)
+        locationManager?.removeNmeaListener(nmeaListener)
     }
 
     override fun onDestroyView() {
@@ -177,6 +185,7 @@ class GpsFragment : Fragment(), LocationListener {
             windowSeconds = Prefs.getGpsWindow(requireContext()).toDouble(),
             outputAlpha = 0.5f
         )
+        hasGeoidSeparation = false   // 重置大地水准面差距，等新的 NMEA 句子
 
         val agps = Prefs.isAgpsEnabled(requireContext())
         // 定位方式：融合(A-GPS) / 系统GNSS(开A-GPS但无Play服务) / 裸GPS(关A-GPS)
@@ -210,6 +219,13 @@ class GpsFragment : Fragment(), LocationListener {
             }
             // 卫星状态(框架层，所有模式都用它显示卫星数与信号)
             lm.registerGnssStatusCallback(gnssCallback, null)
+            // NMEA：在 API<34 的设备上从 GGA 句子取大地水准面差距 N，推算 MSL/海拔高度
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                lm.addNmeaListener(requireContext().mainExecutor, nmeaListener)
+            } else {
+                @Suppress("DEPRECATION")
+                lm.addNmeaListener(nmeaListener)
+            }
         } catch (e: SecurityException) {
             showPermissionPrompt()
         }
@@ -267,6 +283,17 @@ class GpsFragment : Fragment(), LocationListener {
         if (location.hasAltitude()) {
             binding.altValue.text = getString(R.string.altitude_format, location.altitude.toFloat())
 
+            // MSL/海拔高度：优先用原生 API（34+，与本次定位配对）；否则用 NMEA 取得的 N 推算 h − N
+            val msl: Float? = when {
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE &&
+                    location.hasMslAltitude() -> location.mslAltitudeMeters.toFloat()
+                hasGeoidSeparation -> (location.altitude - geoidSeparation).toFloat()
+                else -> null
+            }
+            binding.mslAltValue.text =
+                if (msl != null) getString(R.string.altitude_format, msl)
+                else getString(R.string.value_dash)
+
             val vs = vsEstimator.update(
                 location.elapsedRealtimeNanos / 1_000_000_000.0,
                 location.altitude
@@ -275,6 +302,22 @@ class GpsFragment : Fragment(), LocationListener {
                 binding.vspeedValue.text = getString(R.string.vspeed_format, vs)
             }
         }
+    }
+
+    /**
+     * 从 NMEA GGA 句子解析大地水准面差距 N（字段11）：h(WGS-84 椭球高) = H(MSL/海拔) + N。
+     * 缓存后供没有原生 MSL API（API<34）的设备用 h − N 推算海拔。在主线程回调。
+     */
+    private fun parseGeoidSeparation(message: String?) {
+        if (message == null) return
+        val body = message.substringBefore('*')   // 去掉 *校验和
+        val type = body.substringBefore(',')       // 形如 $GPGGA / $GNGGA / $GLGGA
+        if (!type.endsWith("GGA")) return
+        val fields = body.split(',')
+        if (fields.size < 12) return
+        val n = fields[11].toFloatOrNull() ?: return   // 字段11：大地水准面差距（米）
+        geoidSeparation = n
+        hasGeoidSeparation = true
     }
 
     // ---- LocationListener（仅回退路径使用）----
